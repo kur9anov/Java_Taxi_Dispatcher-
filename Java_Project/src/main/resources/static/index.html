@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Диспетчерская службы такси — Учет заказов</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <div class="header-title">Диспетчерская службы такси</div>
+        <nav class="tabs" aria-label="Разделы">
+            <button type="button" class="tab-button active" data-tab="orders">Заказы</button>
+            <button type="button" class="tab-button" data-tab="drivers">Водители</button>
+            <button type="button" class="tab-button" data-tab="tariffs">Тарифы</button>
+            <button type="button" class="tab-button" data-tab="clients">Клиенты</button>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div id="page-error" class="error-box hidden" role="alert">
+        <span id="page-error-text"></span>
+        <button type="button" id="page-error-close" class="btn btn-secondary btn-sm">Скрыть</button>
+    </div>
+
+    <section id="tab-orders" class="tab-panel active">
+        <form id="orders-filter-form" class="filter-panel" novalidate>
+            <div class="filter-row">
+                <label class="filter-field filter-grow">
+                    <span>Адрес</span>
+                    <input type="text" id="filter-address" placeholder="Подача или назначение">
+                </label>
+                <label class="filter-field">
+                    <span>Статус</span>
+                    <select id="filter-status">
+                        <option value="">Все статусы</option>
+                        <option value="NEW">Новый</option>
+                        <option value="ASSIGNED">Назначен</option>
+                        <option value="IN_PROGRESS">В пути</option>
+                        <option value="COMPLETED">Завершен</option>
+                        <option value="CANCELLED">Отменен</option>
+                    </select>
+                </label>
+                <label class="filter-field">
+                    <span>Тариф</span>
+                    <select id="filter-tariff">
+                        <option value="">Все тарифы</option>
+                    </select>
+                </label>
+                <label class="filter-field">
+                    <span>Водитель</span>
+                    <select id="filter-driver">
+                        <option value="">Все водители</option>
+                    </select>
+                </label>
+            </div>
+            <div class="filter-row">
+                <label class="filter-field">
+                    <span>Дата с</span>
+                    <input type="text" id="filter-date-from" placeholder="ГГГГ-ММ-ДД">
+                </label>
+                <label class="filter-field">
+                    <span>Дата по</span>
+                    <input type="text" id="filter-date-to" placeholder="ГГГГ-ММ-ДД">
+                </label>
+                <label class="filter-field filter-grow">
+                    <span>Сортировка</span>
+                    <select id="filter-sort">
+                        <option value="CREATED_AT_DESC">Дата: сначала новые</option>
+                        <option value="CREATED_AT_ASC">Дата: сначала старые</option>
+                        <option value="COST_ASC">Стоимость: по возрастанию</option>
+                        <option value="COST_DESC">Стоимость: по убыванию</option>
+                    </select>
+                </label>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Найти</button>
+                    <button type="button" id="filter-reset-btn" class="btn btn-secondary">Сбросить</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="toolbar">
+            <h1 class="section-title">База поездок</h1>
+            <button type="button" id="add-order-btn" class="btn btn-primary">Добавить заказ</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th>Дата и время</th>
+                    <th>Адрес подачи</th>
+                    <th>Адрес назначения</th>
+                    <th>Клиент</th>
+                    <th>Водитель</th>
+                    <th>Тариф</th>
+                    <th class="col-money">Стоимость</th>
+                    <th>Статус</th>
+                    <th class="col-actions">Действия</th>
+                </tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tab-drivers" class="tab-panel">
+        <div class="toolbar">
+            <h1 class="section-title">Водители</h1>
+            <button type="button" id="add-driver-btn" class="btn btn-primary">Добавить водителя</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th>Автомобиль</th>
+                    <th>Госномер</th>
+                    <th>Активен</th>
+                    <th class="col-actions">Действия</th>
+                </tr>
+                </thead>
+                <tbody id="drivers-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tab-tariffs" class="tab-panel">
+        <div class="toolbar">
+            <h1 class="section-title">Тарифы</h1>
+            <button type="button" id="add-tariff-btn" class="btn btn-primary">Добавить тариф</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th>Название</th>
+                    <th class="col-money">Подача</th>
+                    <th class="col-money">Цена за км</th>
+                    <th>Описание</th>
+                    <th class="col-actions">Действия</th>
+                </tr>
+                </thead>
+                <tbody id="tariffs-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tab-clients" class="tab-panel">
+        <div class="toolbar">
+            <h1 class="section-title">Клиенты</h1>
+            <button type="button" id="add-client-btn" class="btn btn-primary">Добавить клиента</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th class="col-actions">Действия</th>
+                </tr>
+                </thead>
+                <tbody id="clients-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="order-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="order-modal-title">Новый заказ</h2>
+        </div>
+        <form id="order-form" novalidate>
+            <div class="modal-body">
+                <div id="order-form-error" class="error-box hidden" role="alert"></div>
+                <input type="hidden" id="order-id">
+                <label class="form-row">
+                    <span>Клиент</span>
+                    <select id="order-client"></select>
+                </label>
+                <label class="form-row">
+                    <span>Водитель</span>
+                    <select id="order-driver"></select>
+                </label>
+                <label class="form-row">
+                    <span>Тариф</span>
+                    <select id="order-tariff"></select>
+                </label>
+                <label class="form-row">
+                    <span>Адрес подачи</span>
+                    <input type="text" id="order-pickup">
+                </label>
+                <label class="form-row">
+                    <span>Адрес назначения</span>
+                    <input type="text" id="order-dropoff">
+                </label>
+                <label class="form-row">
+                    <span>Стоимость (руб.)</span>
+                    <input type="text" id="order-cost" placeholder="Например, 450.00">
+                </label>
+                <label class="form-row">
+                    <span>Статус</span>
+                    <select id="order-status">
+                        <option value="NEW">Новый</option>
+                        <option value="ASSIGNED">Назначен</option>
+                        <option value="IN_PROGRESS">В пути</option>
+                        <option value="COMPLETED">Завершен</option>
+                        <option value="CANCELLED">Отменен</option>
+                    </select>
+                </label>
+                <label class="form-row">
+                    <span>Дата и время (ГГГГ-ММ-ДД ЧЧ:ММ)</span>
+                    <input type="text" id="order-created-at" placeholder="2026-12-22 14:30">
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <button type="button" class="btn btn-secondary" data-close-modal="order-modal">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="driver-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="driver-modal-title">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="driver-modal-title">Новый водитель</h2>
+        </div>
+        <form id="driver-form" novalidate>
+            <div class="modal-body">
+                <div id="driver-form-error" class="error-box hidden" role="alert"></div>
+                <input type="hidden" id="driver-id">
+                <label class="form-row">
+                    <span>ФИО</span>
+                    <input type="text" id="driver-full-name">
+                </label>
+                <label class="form-row">
+                    <span>Телефон</span>
+                    <input type="text" id="driver-phone" placeholder="+79161234567">
+                </label>
+                <label class="form-row">
+                    <span>Модель автомобиля</span>
+                    <input type="text" id="driver-car-model">
+                </label>
+                <label class="form-row">
+                    <span>Госномер</span>
+                    <input type="text" id="driver-license-plate" placeholder="А123ВС 77">
+                </label>
+                <label class="form-checkbox">
+                    <input type="checkbox" id="driver-active" checked>
+                    <span>Активен (на линии)</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <button type="button" class="btn btn-secondary" data-close-modal="driver-modal">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="tariff-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tariff-modal-title">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="tariff-modal-title">Новый тариф</h2>
+        </div>
+        <form id="tariff-form" novalidate>
+            <div class="modal-body">
+                <div id="tariff-form-error" class="error-box hidden" role="alert"></div>
+                <input type="hidden" id="tariff-id">
+                <label class="form-row">
+                    <span>Название</span>
+                    <input type="text" id="tariff-name">
+                </label>
+                <label class="form-row">
+                    <span>Стоимость подачи (руб.)</span>
+                    <input type="text" id="tariff-base-price" placeholder="150.00">
+                </label>
+                <label class="form-row">
+                    <span>Цена за км (руб.)</span>
+                    <input type="text" id="tariff-price-per-km" placeholder="18.00">
+                </label>
+                <label class="form-row">
+                    <span>Описание</span>
+                    <input type="text" id="tariff-description">
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <button type="button" class="btn btn-secondary" data-close-modal="tariff-modal">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="client-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="client-modal-title">Новый клиент</h2>
+        </div>
+        <form id="client-form" novalidate>
+            <div class="modal-body">
+                <div id="client-form-error" class="error-box hidden" role="alert"></div>
+                <input type="hidden" id="client-id">
+                <label class="form-row">
+                    <span>ФИО</span>
+                    <input type="text" id="client-full-name">
+                </label>
+                <label class="form-row">
+                    <span>Телефон</span>
+                    <input type="text" id="client-phone" placeholder="+79261234567">
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <button type="button" class="btn btn-secondary" data-close-modal="client-modal">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="delete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal modal-small">
+        <div class="modal-header">
+            <h2 id="delete-modal-title">Подтверждение удаления</h2>
+        </div>
+        <div class="modal-body">
+            <div id="delete-modal-error" class="error-box hidden" role="alert"></div>
+            <p id="delete-modal-text"></p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" id="delete-confirm-btn" class="btn btn-danger">Удалить</button>
+            <button type="button" class="btn btn-secondary" data-close-modal="delete-modal">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

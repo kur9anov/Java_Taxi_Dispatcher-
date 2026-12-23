@@ -1,0 +1,4 @@
+db.url=jdbc:postgresql://localhost:5432/taxi_dispatcher
+db.user=postgres
+db.password=your_password_here
+server.port=8080
